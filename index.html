@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic Coding Bootcamp — Survey Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+<script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { background: #F0F4FA; font-family: 'DM Sans', sans-serif; }
+  button { font-family: 'DM Sans', sans-serif; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel">
+const { useState } = React;
+
+const C = {
+  bg:      "#F0F4FA",
+  surface: "#FFFFFF",
+  border:  "#DDE3EE",
+  blue900: "#1A2E6E",
+  blue700: "#1E51C8",
+  blue500: "#3B82F6",
+  blue300: "#93C5FD",
+  blue100: "#DBEAFE",
+  blue50:  "#EFF6FF",
+  gray700: "#374151",
+  gray500: "#6B7280",
+  gray300: "#D1D5DB",
+  gray100: "#F3F4F6",
+  text:    "#0F172A",
+  muted:   "#64748B",
+};
+
+const sessionDist = [3,3,22,38,33];
+const confidDist  = [1,2,16,31,49];
+
+const usageData = [
+  { short:"Agent-Led Dev",   n:27, level:"Level 4–5" },
+  { short:"Multi-File AI",   n:32, level:"Level 3"   },
+  { short:"Chat & Snippets", n:27, level:"Level 1–2" },
+  { short:"Occasional",      n: 8, level:"Level 0"   },
+  { short:"Autocomplete",    n: 5, level:"Level 0–1" },
+];
+
+const wordData = [
+  { text:"SpecKit",          count:15, x: 50,  y: 48, rot:  0 },
+  { text:"Git Worktrees",    count: 8, x: 73,  y: 32, rot: -6 },
+  { text:"Rules & Skills",   count: 7, x: 22,  y: 35, rot:  4 },
+  { text:"Unit Tests",       count: 6, x: 74,  y: 65, rot:  0 },
+  { text:"Feature Builds",   count: 5, x: 25,  y: 63, rot: -5 },
+  { text:"Playwright",       count: 3, x: 50,  y: 78, rot:  3 },
+  { text:"Multi-Agent",      count: 3, x: 14,  y: 50, rot: -8 },
+  { text:"Codebase Docs",    count: 2, x: 85,  y: 48, rot:  0 },
+  { text:"User Stories",     count: 2, x: 38,  y: 85, rot:  6 },
+  { text:"MCP Integrations", count: 2, x: 62,  y: 88, rot: -4 },
+  { text:"CodeRabbit",       count: 1, x: 15,  y: 77, rot:  5 },
+  { text:"SQL Skills",       count: 1, x: 86,  y: 78, rot: -5 },
+  { text:"Figma-to-UI",      count: 1, x: 86,  y: 22, rot:  0 },
+  { text:"Claude Code",      count: 2, x: 50,  y: 17, rot:  0 },
+  { text:"Spec Files",       count: 2, x: 34,  y: 20, rot: -3 },
+  { text:"Agentic Mode",     count: 2, x: 68,  y: 18, rot:  4 },
+];
+
+const barrierData = [
+  { label:"No blocker — trying it this week",         n:34, color:"#1E51C8" },
+  { label:"No tool access (Claude Code, Cursor)",     n:16, color:"#3B82F6" },
+  { label:"No time / sprint pressure",                n:16, color:"#60A5FA" },
+  { label:"Already fully using",                      n:12, color:"#93C5FD" },
+  { label:"Non-developer role",                       n: 8, color:"#BFDBFE" },
+  { label:"Legacy codebase complexity",               n: 4, color:"#C7D2FE" },
+  { label:"Have access, unsure where to start",       n: 4, color:"#A5B4FC" },
+  { label:"Other",                                    n: 5, color:"#DDE3EE" },
+];
+
+const DONUT_COLORS = ["#1E51C8","#3B82F6","#60A5FA","#93C5FD","#BFDBFE"];
+
+// ── Rating Bars ──────────────────────────────────────────────────────────────
+function RatingBars({ data, avg, label, color }) {
+  const [hovered, setHovered] = useState(null);
+  const max = 49;
+  return (
+    <div>
+      <div style={{ display:"flex", alignItems:"baseline", gap:6, marginBottom:4 }}>
+        <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:36, fontWeight:800, color:C.blue900, lineHeight:1 }}>{avg}</span>
+        <span style={{ fontSize:15, color:C.muted }}>/5</span>
+      </div>
+      <div style={{ fontSize:11, color:C.muted, letterSpacing:"0.1em", textTransform:"uppercase", marginBottom:16 }}>{label}</div>
+      {[5,4,3,2,1].map(star => {
+        const n = data[star-1];
+        const pct = (n/max)*100;
+        const isH = hovered === star;
+        return (
+          <div key={star}
+            onMouseEnter={() => setHovered(star)}
+            onMouseLeave={() => setHovered(null)}
+            style={{ display:"grid", gridTemplateColumns:"18px 1fr 30px", alignItems:"center", gap:8, marginBottom:8, cursor:"default" }}>
+            <span style={{ fontSize:12, fontWeight:600, color: isH ? color : C.muted, textAlign:"right", transition:"color 0.15s" }}>{star}</span>
+            <div style={{ height:9, background:C.gray100, borderRadius:5, overflow:"hidden" }}>
+              <div style={{ height:"100%", borderRadius:5, width:pct+"%", background: isH ? color : color+"99", transition:"background 0.15s" }}/>
+            </div>
+            <span style={{ fontSize:12, color: isH ? C.text : C.muted, fontWeight: isH ? 700 : 400, transition:"color 0.15s" }}>{n}</span>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Donut Chart ──────────────────────────────────────────────────────────────
+function DonutChart() {
+  const [hovered, setHovered] = useState(null);
+  const total = usageData.reduce((s,d) => s+d.n, 0);
+  const cx=90, cy=90, r=65, ir=40;
+
+  function polar(cx, cy, r, deg) {
+    const rad = deg * Math.PI / 180;
+    return { x: cx + r*Math.cos(rad), y: cy + r*Math.sin(rad) };
+  }
+
+  let cum = -90;
+  const slices = usageData.map((d,i) => {
+    const angle = (d.n/total)*360;
+    const s = cum; cum += angle;
+    return { ...d, startA:s, angle, i };
+  });
+
+  function slicePath(s, expand=0) {
+    const mid = s.startA + s.angle/2;
+    const ox = expand * Math.cos(mid*Math.PI/180);
+    const oy = expand * Math.sin(mid*Math.PI/180);
+    const ecx = cx+ox, ecy = cy+oy;
+    const p1 = polar(ecx, ecy, r, s.startA);
+    const p2 = polar(ecx, ecy, r, s.startA+s.angle);
+    const p3 = polar(ecx, ecy, ir, s.startA+s.angle);
+    const p4 = polar(ecx, ecy, ir, s.startA);
+    const lg = s.angle > 180 ? 1 : 0;
+    return `M${p1.x},${p1.y} A${r},${r} 0 ${lg} 1 ${p2.x},${p2.y} L${p3.x},${p3.y} A${ir},${ir} 0 ${lg} 0 ${p4.x},${p4.y} Z`;
+  }
+
+  return (
+    <div style={{ display:"flex", gap:20, alignItems:"center", flexWrap:"wrap" }}>
+      <svg width="180" height="180" style={{ flexShrink:0 }}>
+        {slices.map(s => {
+          const isH = hovered===s.i;
+          return (
+            <path key={s.i} d={slicePath(s, isH?5:0)}
+              fill={DONUT_COLORS[s.i]} stroke="#fff" strokeWidth="2"
+              style={{ cursor:"pointer", transition:"all 0.18s" }}
+              onMouseEnter={() => setHovered(s.i)}
+              onMouseLeave={() => setHovered(null)} />
+          );
+        })}
+        <text x={cx} y={cy-10} textAnchor="middle"
+          style={{ fontFamily:"'Outfit',sans-serif", fontSize:22, fontWeight:800, fill:C.blue900 }}>
+          {hovered !== null ? usageData[hovered].n : total}
+        </text>
+        <text x={cx} y={cy+10} textAnchor="middle"
+          style={{ fontFamily:"'DM Sans',sans-serif", fontSize:10, fill:C.muted }}>
+          {hovered !== null ? usageData[hovered].level : "total"}
+        </text>
+      </svg>
+      <div style={{ display:"flex", flexDirection:"column", gap:8, flex:1, minWidth:160 }}>
+        {usageData.map((d,i) => {
+          const isH = hovered===i;
+          return (
+            <div key={i}
+              onMouseEnter={() => setHovered(i)}
+              onMouseLeave={() => setHovered(null)}
+              style={{ display:"flex", alignItems:"center", gap:9, cursor:"default", padding:"4px 7px", borderRadius:7,
+                background: isH ? C.blue50 : "transparent", transition:"background 0.15s" }}>
+              <div style={{ width:11, height:11, borderRadius:3, background:DONUT_COLORS[i], flexShrink:0 }}/>
+              <div style={{ flex:1 }}>
+                <div style={{ fontSize:12, color: isH ? C.blue900 : C.gray700, fontWeight: isH ? 600 : 400, lineHeight:1.2 }}>{d.short}</div>
+                <div style={{ fontSize:10.5, color:C.muted }}>{d.level}</div>
+              </div>
+              <div style={{ fontFamily:"'Outfit',sans-serif", fontSize:15, fontWeight:700, color: isH ? C.blue700 : C.muted }}>{d.n}</div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ── Word Cloud ────────────────────────────────────────────────────────────────
+function WordCloud() {
+  const [hovered, setHovered] = useState(null);
+  const min=1, max=15;
+  const fs = c => 11 + ((c-min)/(max-min))*24;
+  const op = c => 0.45 + ((c-min)/(max-min))*0.55;
+  const clr = c => {
+    const t = (c-min)/(max-min);
+    return t > 0.7 ? C.blue700 : t > 0.4 ? C.blue500 : C.blue300;
+  };
+  return (
+    <svg viewBox="0 0 400 200" width="100%" style={{ overflow:"visible", display:"block" }}>
+      {wordData.map((w,i) => {
+        const isH = hovered===i;
+        const size = fs(w.count);
+        return (
+          <g key={i}
+            transform={`translate(${w.x*4},${w.y*2}) rotate(${w.rot})`}
+            style={{ cursor:"default" }}
+            onMouseEnter={() => setHovered(i)}
+            onMouseLeave={() => setHovered(null)}>
+            {isH && <rect x={-size*w.text.length*0.3} y={-size*0.85}
+              width={size*w.text.length*0.6} height={size*1.15}
+              rx="4" fill={C.blue50}/>}
+            <text textAnchor="middle" dominantBaseline="middle"
+              style={{ fontFamily:"'Outfit',sans-serif", fontSize: isH ? size+2 : size,
+                fontWeight: w.count>=6 ? 800 : w.count>=3 ? 600 : 400,
+                fill: isH ? C.blue700 : clr(w.count),
+                opacity: isH ? 1 : op(w.count),
+                transition:"all 0.15s", userSelect:"none" }}>
+              {w.text}
+            </text>
+            {isH && <text textAnchor="middle" y={size*0.95}
+              style={{ fontFamily:"'DM Sans',sans-serif", fontSize:9.5, fill:C.muted, userSelect:"none" }}>
+              {w.count>1 ? `${w.count} mentions` : "1 mention"}
+            </text>}
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
+
+// ── Barrier Bars ──────────────────────────────────────────────────────────────
+function BarrierBars() {
+  const [hovered, setHovered] = useState(null);
+  const maxN = 34;
+  return (
+    <div style={{ display:"flex", flexDirection:"column", gap:10 }}>
+      {barrierData.map((d,i) => {
+        const isH = hovered===i;
+        return (
+          <div key={i}
+            onMouseEnter={() => setHovered(i)}
+            onMouseLeave={() => setHovered(null)}
+            style={{ display:"grid", gridTemplateColumns:"1fr 34px", alignItems:"center", gap:10, cursor:"default" }}>
+            <div>
+              <div style={{ fontSize:12, color: isH ? C.blue900 : C.gray700, fontWeight: isH ? 600 : 400, marginBottom:4, transition:"color 0.15s" }}>{d.label}</div>
+              <div style={{ height:7, background:C.gray100, borderRadius:4, overflow:"hidden" }}>
+                <div style={{ height:"100%", borderRadius:4, width:(d.n/maxN*100)+"%", background: isH ? C.blue700 : d.color, transition:"background 0.2s" }}/>
+              </div>
+            </div>
+            <div style={{ fontFamily:"'Outfit',sans-serif", fontSize:15, fontWeight:700, color: isH ? C.blue700 : C.muted, textAlign:"right", transition:"color 0.15s" }}>{d.n}</div>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+// ── Main App ──────────────────────────────────────────────────────────────────
+function App() {
+  const [tab, setTab] = useState(0);
+  const tabs = ["Ratings & Usage", "Barriers", "Word Cloud"];
+
+  const Card = ({ children, style={} }) => (
+    <div style={{ background:C.surface, border:`1px solid ${C.border}`, borderRadius:16, padding:26, ...style }}>
+      {children}
+    </div>
+  );
+  const QLabel = ({ children }) => (
+    <div style={{ fontSize:10, fontWeight:600, letterSpacing:"0.13em", textTransform:"uppercase", color:C.muted, marginBottom:4 }}>{children}</div>
+  );
+  const QText = ({ children }) => (
+    <div style={{ fontFamily:"'Outfit',sans-serif", fontSize:14, fontWeight:700, color:C.blue900, lineHeight:1.4, marginBottom:20 }}>{children}</div>
+  );
+
+  return (
+    <div style={{ background:C.bg, minHeight:"100vh", padding:"32px 20px 48px" }}>
+
+      {/* Header */}
+      <div style={{ maxWidth:900, margin:"0 auto 20px" }}>
+        <div style={{ display:"flex", justifyContent:"space-between", alignItems:"flex-start", flexWrap:"wrap", gap:14 }}>
+          <div>
+            <div style={{ fontSize:10, fontWeight:600, letterSpacing:"0.2em", textTransform:"uppercase", color:C.blue500, marginBottom:7 }}>
+              Engineering &amp; Product · March 2026
+            </div>
+            <h1 style={{ fontFamily:"'Outfit',sans-serif", fontSize:30, fontWeight:800, color:C.blue900, lineHeight:1.15, letterSpacing:"-0.02em" }}>
+              Agentic Coding Bootcamp
+            </h1>
+            <div style={{ fontSize:13, color:C.muted, marginTop:5, fontWeight:300 }}>
+              Post-session survey · 90-min session · All Actabl teams
+            </div>
+          </div>
+          <div style={{ display:"flex", gap:10, flexWrap:"wrap" }}>
+            {[
+              { value:"99",   label:"Responses" },
+              { value:"4/5",  label:"Session Rating" },
+              { value:"4/5",  label:"Confidence" },
+              { value:"59%",  label:"Level 3+ Already" },
+              { value:"34",   label:"No Blocker" },
+            ].map((t,i) => (
+              <div key={i} style={{
+                background: i===0 ? C.blue900 : C.surface,
+                border:`1px solid ${i===0 ? C.blue900 : C.border}`,
+                borderRadius:12, padding:"9px 15px", textAlign:"center", minWidth:68,
+              }}>
+                <div style={{ fontFamily:"'Outfit',sans-serif", fontSize:19, fontWeight:800, color: i===0 ? "#fff" : C.blue700, lineHeight:1 }}>{t.value}</div>
+                <div style={{ fontSize:10, color: i===0 ? "rgba(255,255,255,0.55)" : C.muted, marginTop:3 }}>{t.label}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      {/* Takeaways */}
+      <div style={{ maxWidth:900, margin:"0 auto 18px" }}>
+        <Card style={{ padding:"16px 22px" }}>
+          <div style={{ fontSize:10, fontWeight:600, letterSpacing:"0.13em", textTransform:"uppercase", color:C.muted, marginBottom:13 }}>Key Takeaways</div>
+          <div style={{ display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:14 }}>
+            {[
+              { icon:"↑", text:"Confidence (4.26) outpaces the session rating (3.96) — belief in AI is there; closing the workflow gap is the work." },
+              { icon:"⚡", text:"53 of 99 said dedicated experiment time is their #1 need. 34 have no blocker and plan to try it this week." },
+              { icon:"★", text:"SpecKit dominated Q6 with 15+ unprompted mentions. Git Worktrees and Rules/Skills files followed strong." },
+            ].map((tk,i) => (
+              <div key={i} style={{ display:"flex", gap:10, alignItems:"flex-start" }}>
+                <div style={{ width:26, height:26, borderRadius:7, background:C.blue50, display:"flex", alignItems:"center", justifyContent:"center", flexShrink:0, fontSize:13, color:C.blue700 }}>{tk.icon}</div>
+                <div style={{ fontSize:12, color:C.gray700, lineHeight:1.55 }}>{tk.text}</div>
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+
+      {/* Tabs */}
+      <div style={{ maxWidth:900, margin:"0 auto 14px", display:"flex", gap:6 }}>
+        {tabs.map((t,i) => (
+          <button key={i} onClick={() => setTab(i)} style={{
+            padding:"8px 18px", borderRadius:9, border:"1px solid", cursor:"pointer",
+            fontSize:12, fontWeight:600,
+            background: tab===i ? C.blue700 : C.surface,
+            borderColor: tab===i ? C.blue700 : C.border,
+            color: tab===i ? "#fff" : C.muted,
+            transition:"all 0.15s",
+          }}>{t}</button>
+        ))}
+      </div>
+
+      {/* Content */}
+      <div style={{ maxWidth:900, margin:"0 auto" }}>
+
+        {tab===0 && (
+          <div style={{ display:"grid", gridTemplateColumns:"1fr 1fr", gap:16 }}>
+            <Card>
+              <QLabel>Q1 of 6 — Session Quality</QLabel>
+              <QText>How would you rate today's session in preparing you to use agentic coding tools on real work?</QText>
+              <RatingBars data={sessionDist} avg="3.96" label="Average rating" color={C.blue500}/>
+              <div style={{ marginTop:14, padding:"10px 13px", background:C.blue50, borderRadius:8, fontSize:12, color:C.muted }}>
+                71% rated 4 or 5. Lower scores concentrated in non-developer roles.
+              </div>
+            </Card>
+
+            <Card>
+              <QLabel>Q5 of 6 — Confidence</QLabel>
+              <QText>How confident are you that AI tools will meaningfully improve your productivity in the next 6 months?</QText>
+              <RatingBars data={confidDist} avg="4.26" label="Average confidence" color={C.blue700}/>
+              <div style={{ marginTop:14, padding:"10px 13px", background:C.blue50, borderRadius:8, fontSize:12, color:C.muted }}>
+                80% rated 4 or 5. Confidence outpaces session rating by 0.3 pts.
+              </div>
+            </Card>
+
+            <Card style={{ gridColumn:"1/-1" }}>
+              <QLabel>Q2 of 6 — Starting Point</QLabel>
+              <QText>Before today's session, which best describes how you use AI coding tools in your daily work?</QText>
+              <DonutChart/>
+              <div style={{ marginTop:16, display:"flex", gap:10, flexWrap:"wrap" }}>
+                <div style={{ padding:"8px 13px", background:C.blue50, borderRadius:9, borderLeft:`3px solid ${C.blue700}`, flex:1, minWidth:180 }}>
+                  <div style={{ fontFamily:"'Outfit',sans-serif", fontSize:20, fontWeight:800, color:C.blue900 }}>59</div>
+                  <div style={{ fontSize:11, color:C.muted, marginTop:2 }}>already at Level 3+ before the session</div>
+                </div>
+                <div style={{ padding:"8px 13px", background:"#FFF7ED", borderRadius:9, borderLeft:"3px solid #F59E0B", flex:1, minWidth:180 }}>
+                  <div style={{ fontFamily:"'Outfit',sans-serif", fontSize:20, fontWeight:800, color:C.blue900 }}>13</div>
+                  <div style={{ fontSize:11, color:C.muted, marginTop:2 }}>at Level 0–1 — biggest growth opportunity</div>
+                </div>
+              </div>
+            </Card>
+          </div>
+        )}
+
+        {tab===1 && (
+          <Card>
+            <QLabel>Q3 of 6 — Barriers to Adoption</QLabel>
+            <QText>What is the single biggest thing preventing you from using agent-mode tools on real sprint work this week?</QText>
+            <BarrierBars/>
+            <div style={{ marginTop:20, display:"grid", gridTemplateColumns:"repeat(3,1fr)", gap:12 }}>
+              {[
+                { stat:"34", label:"No blocker — trying it now",         color:C.blue700 },
+                { stat:"16+16", label:"No tool access or no time (tied)", color:C.blue500 },
+                { stat:"12", label:"Already fully using agent-mode",      color:C.blue300 },
+              ].map((s,i) => (
+                <div key={i} style={{ padding:"12px 14px", background:C.blue50, borderRadius:10, borderLeft:`3px solid ${s.color}` }}>
+                  <div style={{ fontFamily:"'Outfit',sans-serif", fontSize:24, fontWeight:800, color:C.blue900 }}>{s.stat}</div>
+                  <div style={{ fontSize:11, color:C.muted, marginTop:2 }}>{s.label}</div>
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
+
+        {tab===2 && (
+          <Card>
+            <QLabel>Q6 of 6 — Open Feedback</QLabel>
+            <QText>Name one thing you want to try this week based on what you learned today. (Hover any word to explore)</QText>
+            <div style={{ background:C.bg, borderRadius:12, padding:"10px 6px" }}>
+              <WordCloud/>
+            </div>
+            <div style={{ marginTop:16, display:"flex", flexWrap:"wrap", gap:7 }}>
+              {[
+                { label:"SpecKit / Spec-driven Dev", n:"15+", hot:true },
+                { label:"Git Worktrees",              n:8,    hot:true },
+                { label:"Rules & Skills Files",       n:7,    hot:false },
+                { label:"Unit Test Generation",       n:6,    hot:false },
+                { label:"Full Feature Builds",        n:5,    hot:false },
+              ].map((t,i) => (
+                <div key={i} style={{
+                  display:"flex", alignItems:"center", gap:7,
+                  background: t.hot ? C.blue50 : C.gray100,
+                  border:`1px solid ${t.hot ? C.blue300 : C.border}`,
+                  borderRadius:8, padding:"5px 11px",
+                }}>
+                  <span style={{ fontFamily:"'Outfit',sans-serif", fontSize:13, fontWeight:700, color: t.hot ? C.blue700 : C.muted }}>{t.n}</span>
+                  <span style={{ fontSize:12, color:C.gray700 }}>{t.label}</span>
+                </div>
+              ))}
+            </div>
+          </Card>
+        )}
+      </div>
+
+      {/* Footer */}
+      <div style={{ maxWidth:900, margin:"20px auto 0", display:"flex", justifyContent:"space-between", fontSize:11, color:C.muted, borderTop:`1px solid ${C.border}`, paddingTop:14, flexWrap:"wrap", gap:6 }}>
+        <span>Actabl Engineering &amp; Product · Agentic Coding Bootcamp · March 2026</span>
+        <span>99 responses · Session avg <strong style={{color:C.gray700}}>3.96/5</strong> · Confidence avg <strong style={{color:C.gray700}}>4.26/5</strong></span>
+      </div>
+    </div>
+  );
+}
+
+const root = ReactDOM.createRoot(document.getElementById("root"));
+root.render(<App/>);
+</script>
+</body>
+</html>
